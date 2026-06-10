@@ -1,0 +1,11 @@
+{
+  "name": "student-roll-logger",
+  "version": "1.0.0",
+  "description": "Student Roll Logger System - Modern Attendance Management",
+  "scripts": {
+    "dev": "npx http-server . -p 3000 -o --cors"
+  },
+  "keywords": ["attendance", "college", "student", "management"],
+  "author": "RollLogger",
+  "license": "MIT"
+}

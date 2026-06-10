@@ -1,0 +1,1159 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Roll Logger System</title>
+  <meta name="description" content="A modern college attendance management system for admins and volunteers to manage student roll and attendance." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@300;400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+<!-- ===== LOADING SCREEN ===== -->
+<div id="loading-screen" class="loading-screen">
+  <div class="loader-content">
+    <div class="loader-ring"></div>
+    <div class="loader-logo">
+      <span class="logo-icon">🎓</span>
+      <h2>Student Roll Logger</h2>
+    </div>
+    <p>Initializing System...</p>
+  </div>
+</div>
+
+<!-- ===== HOME PAGE ===== -->
+<div id="page-home" class="page active">
+  <!-- Sticky Navbar -->
+  <nav class="navbar" id="navbar">
+    <div class="nav-brand">
+      <span class="brand-icon">🎓</span>
+      <span class="brand-text">RollLogger</span>
+    </div>
+    <div class="nav-links">
+      <a href="#features" class="nav-link">Features</a>
+      <a href="#about" class="nav-link">About</a>
+    </div>
+    <div class="nav-actions">
+      <button class="theme-toggle" id="theme-toggle" title="Toggle Dark/Light Mode">
+        <span class="theme-icon">🌙</span>
+      </button>
+      <button class="btn btn-outline" onclick="showPage('page-admin-login')">Admin Login</button>
+      <button class="btn btn-primary" onclick="showPage('page-volunteer-login')">Volunteer Login</button>
+    </div>
+    <button class="nav-hamburger" id="nav-hamburger">☰</button>
+  </nav>
+
+  <!-- Mobile Nav Menu -->
+  <div class="mobile-nav" id="mobile-nav">
+    <a href="#features" class="mobile-nav-link" onclick="closeMobileNav()">Features</a>
+    <a href="#about" class="mobile-nav-link" onclick="closeMobileNav()">About</a>
+    <button class="btn btn-outline" onclick="showPage('page-admin-login'); closeMobileNav()">Admin Login</button>
+    <button class="btn btn-primary" onclick="showPage('page-volunteer-login'); closeMobileNav()">Volunteer Login</button>
+  </div>
+
+  <!-- Hero Section -->
+  <section class="hero">
+    <div class="hero-bg-grid"></div>
+    <div class="hero-orb hero-orb-1"></div>
+    <div class="hero-orb hero-orb-2"></div>
+    <div class="hero-orb hero-orb-3"></div>
+    <div class="hero-content" data-animate="fadeInUp">
+      <div class="hero-badge">✨ Modern Attendance Management</div>
+      <h1 class="hero-title">
+        Student Roll<br/>
+        <span class="gradient-text">Logger System</span>
+      </h1>
+      <p class="hero-subtitle">
+        A powerful, real-time attendance management platform for colleges. 
+        Track students year-wise, manage volunteers, and get instant insights.
+      </p>
+      <div class="hero-cta">
+        <button class="btn btn-primary btn-lg glow-btn" onclick="showPage('page-admin-login')">
+          <span>🔐</span> Admin Portal
+        </button>
+        <button class="btn btn-glass btn-lg" onclick="showPage('page-volunteer-login')">
+          <span>👤</span> Volunteer Portal
+        </button>
+      </div>
+      <div class="hero-stats">
+        <div class="stat-item">
+          <span class="stat-number" id="stat-students">0</span>
+          <span class="stat-label">Students</span>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat-item">
+          <span class="stat-number" id="stat-volunteers">0</span>
+          <span class="stat-label">Volunteers</span>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat-item">
+          <span class="stat-number" id="stat-records">0</span>
+          <span class="stat-label">Records Today</span>
+        </div>
+      </div>
+    </div>
+    <div class="hero-visual" data-animate="fadeInRight">
+      <div class="dashboard-preview glass-card">
+        <div class="preview-header">
+          <div class="preview-dots">
+            <span></span><span></span><span></span>
+          </div>
+          <span class="preview-title">Live Dashboard</span>
+        </div>
+        <div class="preview-stats-grid">
+          <div class="preview-stat purple">
+            <span class="preview-stat-icon">👥</span>
+            <div>
+              <div class="preview-stat-value" id="prev-total">--</div>
+              <div class="preview-stat-label">Total</div>
+            </div>
+          </div>
+          <div class="preview-stat green">
+            <span class="preview-stat-icon">✅</span>
+            <div>
+              <div class="preview-stat-value" id="prev-present">--</div>
+              <div class="preview-stat-label">Present</div>
+            </div>
+          </div>
+          <div class="preview-stat red">
+            <span class="preview-stat-icon">❌</span>
+            <div>
+              <div class="preview-stat-value" id="prev-absent">--</div>
+              <div class="preview-stat-label">Absent</div>
+            </div>
+          </div>
+          <div class="preview-stat blue">
+            <span class="preview-stat-icon">📊</span>
+            <div>
+              <div class="preview-stat-value" id="prev-pct">--</div>
+              <div class="preview-stat-label">Rate</div>
+            </div>
+          </div>
+        </div>
+        <div class="preview-year-bars">
+          <div class="year-bar-item">
+            <span>1st Year</span>
+            <div class="bar-track"><div class="bar-fill" style="width:75%"></div></div>
+            <span>75%</span>
+          </div>
+          <div class="year-bar-item">
+            <span>2nd Year</span>
+            <div class="bar-track"><div class="bar-fill" style="width:88%"></div></div>
+            <span>88%</span>
+          </div>
+          <div class="year-bar-item">
+            <span>3rd Year</span>
+            <div class="bar-track"><div class="bar-fill" style="width:62%"></div></div>
+            <span>62%</span>
+          </div>
+          <div class="year-bar-item">
+            <span>4th Year</span>
+            <div class="bar-track"><div class="bar-fill" style="width:91%"></div></div>
+            <span>91%</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features Section -->
+  <section class="features-section" id="features">
+    <div class="section-header">
+      <span class="section-badge">Features</span>
+      <h2>Everything You Need</h2>
+      <p>Comprehensive tools for seamless attendance management</p>
+    </div>
+    <div class="features-grid">
+      <div class="feature-card glass-card" data-animate="fadeInUp">
+        <div class="feature-icon purple-bg">🔐</div>
+        <h3>Secure Authentication</h3>
+        <p>Role-based access control with admin and volunteer accounts. Manage permissions with ease.</p>
+      </div>
+      <div class="feature-card glass-card" data-animate="fadeInUp">
+        <div class="feature-icon blue-bg">📋</div>
+        <h3>Year-wise Tracking</h3>
+        <p>Separate attendance tracking for all four years. Never mix up student data again.</p>
+      </div>
+      <div class="feature-card glass-card" data-animate="fadeInUp">
+        <div class="feature-icon green-bg">⚡</div>
+        <h3>Real-time Updates</h3>
+        <p>Instant attendance marking with live counters and duplicate prevention.</p>
+      </div>
+      <div class="feature-card glass-card" data-animate="fadeInUp">
+        <div class="feature-icon orange-bg">📊</div>
+        <h3>Analytics Dashboard</h3>
+        <p>Visual charts and statistics with Chart.js powered insights and reports.</p>
+      </div>
+      <div class="feature-card glass-card" data-animate="fadeInUp">
+        <div class="feature-icon pink-bg">📤</div>
+        <h3>CSV Export</h3>
+        <p>Export attendance reports to CSV for offline analysis and record keeping.</p>
+      </div>
+      <div class="feature-card glass-card" data-animate="fadeInUp">
+        <div class="feature-icon teal-bg">📱</div>
+        <h3>Mobile Responsive</h3>
+        <p>Works perfectly on all devices. Mark attendance from phone, tablet or desktop.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- About Section -->
+  <section class="about-section" id="about">
+    <div class="about-content">
+      <div class="about-text" data-animate="fadeInLeft">
+        <span class="section-badge">About</span>
+        <h2>Built for Modern Colleges</h2>
+        <p>Student Roll Logger System is designed to replace traditional paper-based attendance with a smart, digital solution. Our system supports multi-year student management, role-based volunteer access, and provides real-time insights.</p>
+        <ul class="about-list">
+          <li>✅ No backend required — runs entirely in browser</li>
+          <li>✅ Data persisted with LocalStorage</li>
+          <li>✅ Volunteer activity logs for accountability</li>
+          <li>✅ Automatic duplicate prevention</li>
+          <li>✅ Dark & light mode support</li>
+        </ul>
+      </div>
+      <div class="about-visual" data-animate="fadeInRight">
+        <div class="glass-card about-card">
+          <div class="about-icon-grid">
+            <div class="about-icon-item">🎓 <span>Students</span></div>
+            <div class="about-icon-item">👨‍💼 <span>Admin</span></div>
+            <div class="about-icon-item">🙋 <span>Volunteers</span></div>
+            <div class="about-icon-item">📊 <span>Reports</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="footer-content">
+      <div class="footer-brand">
+        <span>🎓</span> RollLogger &copy; 2025
+      </div>
+      <p class="footer-tagline">Modern Attendance Management System</p>
+    </div>
+  </footer>
+</div>
+
+<!-- ===== ADMIN LOGIN PAGE ===== -->
+<div id="page-admin-login" class="page">
+  <div class="auth-layout">
+    <div class="auth-left">
+      <div class="auth-brand" onclick="showPage('page-home')" style="cursor:pointer">
+        <span>🎓</span> RollLogger
+      </div>
+      <h2 class="auth-tagline">Manage your entire college attendance system from one powerful dashboard.</h2>
+      <div class="auth-features">
+        <div class="auth-feature"><span>✅</span> Full volunteer control</div>
+        <div class="auth-feature"><span>✅</span> Year-wise analytics</div>
+        <div class="auth-feature"><span>✅</span> Activity logs</div>
+        <div class="auth-feature"><span>✅</span> CSV Export</div>
+      </div>
+    </div>
+    <div class="auth-right">
+      <div class="auth-card glass-card">
+        <div class="auth-card-header">
+          <div class="auth-avatar admin-avatar">🔐</div>
+          <h2>Admin Login</h2>
+          <p>Access the administrator portal</p>
+        </div>
+        <form id="admin-login-form" class="auth-form" onsubmit="handleAdminLogin(event)">
+          <div class="form-group">
+            <label for="admin-roll">Admin Roll Number</label>
+            <div class="input-wrapper">
+              <span class="input-icon">🎫</span>
+              <input type="text" id="admin-roll" placeholder="e.g. ADMIN001" required autocomplete="username" style="text-transform:uppercase" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="admin-password">Password (Roll Number)</label>
+            <div class="input-wrapper">
+              <span class="input-icon">🔑</span>
+              <input type="password" id="admin-password" placeholder="Enter your roll number" required autocomplete="current-password" />
+              <button type="button" class="toggle-pw" onclick="togglePassword('admin-password', this)">👁️</button>
+            </div>
+          </div>
+          <div id="admin-login-error" class="form-error hidden"></div>
+          <button type="submit" class="btn btn-primary btn-full btn-lg" id="admin-login-btn">
+            <span class="btn-text">Login as Admin</span>
+            <span class="btn-loader hidden">⏳</span>
+          </button>
+        </form>
+        <div class="auth-hint">
+          <p>Default Roll No: <strong>ADMIN001</strong> &nbsp;|&nbsp; Password: <strong>ADMIN001</strong></p>
+        </div>
+        <button class="back-link" onclick="showPage('page-home')">← Back to Home</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== VOLUNTEER LOGIN PAGE ===== -->
+<div id="page-volunteer-login" class="page">
+  <div class="auth-layout">
+    <div class="auth-left">
+      <div class="auth-brand" onclick="showPage('page-home')" style="cursor:pointer">
+        <span>🎓</span> RollLogger
+      </div>
+      <h2 class="auth-tagline">Mark attendance quickly and efficiently with your volunteer account.</h2>
+      <div class="auth-features">
+        <div class="auth-feature"><span>✅</span> Year-assigned access</div>
+        <div class="auth-feature"><span>✅</span> Roll number lookup</div>
+        <div class="auth-feature"><span>✅</span> Live counters</div>
+        <div class="auth-feature"><span>✅</span> Auto-save attendance</div>
+      </div>
+    </div>
+    <div class="auth-right">
+      <div class="auth-card glass-card">
+        <div class="auth-card-header">
+          <div class="auth-avatar volunteer-avatar">👤</div>
+          <h2>Volunteer Login</h2>
+          <p>Access your volunteer portal</p>
+        </div>
+        <form id="volunteer-login-form" class="auth-form" onsubmit="handleVolunteerLogin(event)">
+          <div class="form-group">
+            <label for="vol-roll">Volunteer Roll Number</label>
+            <div class="input-wrapper">
+              <span class="input-icon">🎫</span>
+              <input type="text" id="vol-roll" placeholder="e.g. V01" required autocomplete="username" style="text-transform:uppercase" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="vol-password">Password (Roll Number)</label>
+            <div class="input-wrapper">
+              <span class="input-icon">🔑</span>
+              <input type="password" id="vol-password" placeholder="Enter your roll number" required autocomplete="current-password" />
+              <button type="button" class="toggle-pw" onclick="togglePassword('vol-password', this)">👁️</button>
+            </div>
+          </div>
+          <div id="vol-login-error" class="form-error hidden"></div>
+          <button type="submit" class="btn btn-primary btn-full btn-lg" id="vol-login-btn">
+            <span class="btn-text">Login as Volunteer</span>
+            <span class="btn-loader hidden">⏳</span>
+          </button>
+        </form>
+        <div class="auth-hint">
+          <p>Use your <strong>Roll Number</strong> as both Login ID &amp; Password</p>
+        </div>
+        <button class="back-link" onclick="showPage('page-home')">← Back to Home</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== ADMIN DASHBOARD ===== -->
+<div id="page-admin-dashboard" class="page dashboard-page">
+  <!-- Sidebar -->
+  <aside class="sidebar" id="admin-sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-logo">
+        <span>🎓</span>
+        <span class="sidebar-logo-text">RollLogger</span>
+      </div>
+      <button class="sidebar-toggle" id="sidebar-close-btn" onclick="toggleSidebar()">✕</button>
+    </div>
+    <div class="sidebar-user">
+      <div class="sidebar-avatar admin-avatar-sm">👑</div>
+      <div class="sidebar-user-info">
+        <span class="sidebar-username">Administrator</span>
+        <span class="sidebar-role">Super Admin</span>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <a href="#" class="sidebar-link active" onclick="showAdminSection('overview'); setActiveLink(this)" id="nav-overview">
+        <span class="link-icon">📊</span> Overview
+      </a>
+      <a href="#" class="sidebar-link" onclick="showAdminSection('volunteers'); setActiveLink(this)" id="nav-volunteers">
+        <span class="link-icon">👥</span> Volunteers
+      </a>
+      <a href="#" class="sidebar-link" onclick="showAdminSection('students'); setActiveLink(this)" id="nav-students">
+        <span class="link-icon">🎓</span> Students
+      </a>
+      <a href="#" class="sidebar-link" onclick="showAdminSection('attendance'); setActiveLink(this)" id="nav-attendance">
+        <span class="link-icon">📋</span> Attendance
+      </a>
+      <a href="#" class="sidebar-link" onclick="showAdminSection('reports'); setActiveLink(this)" id="nav-reports">
+        <span class="link-icon">📈</span> Reports
+      </a>
+      <a href="#" class="sidebar-link" onclick="showAdminSection('logs'); setActiveLink(this)" id="nav-logs">
+        <span class="link-icon">🗂️</span> Activity Logs
+      </a>
+    </nav>
+    <div class="sidebar-footer">
+      <button class="theme-toggle sidebar-theme" id="sidebar-theme-toggle">🌙 Dark Mode</button>
+      <button class="btn btn-logout" onclick="logout()">🚪 Logout</button>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="main-content" id="admin-main">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <button class="topbar-menu-btn" onclick="toggleSidebar()">☰</button>
+      <div class="topbar-title" id="admin-page-title">Overview</div>
+      <div class="topbar-right">
+        <span class="topbar-time" id="topbar-time"></span>
+        <button class="theme-toggle" onclick="toggleTheme()">🌙</button>
+      </div>
+    </header>
+
+    <!-- ── OVERVIEW SECTION ── -->
+    <section id="admin-section-overview" class="content-section active">
+      <div class="section-title-row">
+        <h2>Dashboard Overview</h2>
+        <span class="date-badge" id="admin-date"></span>
+      </div>
+
+      <!-- KPI Cards -->
+      <div class="kpi-grid">
+        <div class="kpi-card glass-card purple" data-animate="fadeInUp">
+          <div class="kpi-icon">👥</div>
+          <div class="kpi-info">
+            <div class="kpi-value" id="kpi-total-students">0</div>
+            <div class="kpi-label">Total Students</div>
+          </div>
+          <div class="kpi-trend up">↑</div>
+        </div>
+        <div class="kpi-card glass-card blue" data-animate="fadeInUp">
+          <div class="kpi-icon">✅</div>
+          <div class="kpi-info">
+            <div class="kpi-value" id="kpi-present-today">0</div>
+            <div class="kpi-label">Present Today</div>
+          </div>
+          <div class="kpi-trend up">↑</div>
+        </div>
+        <div class="kpi-card glass-card red" data-animate="fadeInUp">
+          <div class="kpi-icon">❌</div>
+          <div class="kpi-info">
+            <div class="kpi-value" id="kpi-absent-today">0</div>
+            <div class="kpi-label">Absent Today</div>
+          </div>
+          <div class="kpi-trend down">↓</div>
+        </div>
+        <div class="kpi-card glass-card green" data-animate="fadeInUp">
+          <div class="kpi-icon">🙋</div>
+          <div class="kpi-info">
+            <div class="kpi-value" id="kpi-active-volunteers">0</div>
+            <div class="kpi-label">Active Volunteers</div>
+          </div>
+          <div class="kpi-trend up">↑</div>
+        </div>
+      </div>
+
+      <!-- Charts Row -->
+      <div class="charts-row">
+        <div class="chart-card glass-card">
+          <div class="chart-card-header">
+            <h3>Attendance Rate by Year</h3>
+          </div>
+          <canvas id="yearAttendanceChart" height="160"></canvas>
+        </div>
+        <div class="chart-card glass-card">
+          <div class="chart-card-header">
+            <h3>Today's Overview</h3>
+          </div>
+          <canvas id="overviewDonutChart" height="160"></canvas>
+        </div>
+      </div>
+
+      <!-- Year-wise Cards -->
+      <div class="section-title-row">
+        <h3>Year-wise Status</h3>
+      </div>
+      <div class="year-cards-grid">
+        <div class="year-stat-card glass-card y1" data-animate="fadeInUp">
+          <div class="year-badge">1st Year</div>
+          <div class="year-stats-row">
+            <div class="year-stat"><span class="ys-val" id="ov-y1-total">0</span><span class="ys-lbl">Total</span></div>
+            <div class="year-stat"><span class="ys-val green" id="ov-y1-present">0</span><span class="ys-lbl">Present</span></div>
+            <div class="year-stat"><span class="ys-val red" id="ov-y1-absent">0</span><span class="ys-lbl">Absent</span></div>
+          </div>
+          <div class="year-progress">
+            <div class="year-progress-bar" id="ov-y1-bar"></div>
+          </div>
+        </div>
+        <div class="year-stat-card glass-card y2" data-animate="fadeInUp">
+          <div class="year-badge">2nd Year</div>
+          <div class="year-stats-row">
+            <div class="year-stat"><span class="ys-val" id="ov-y2-total">0</span><span class="ys-lbl">Total</span></div>
+            <div class="year-stat"><span class="ys-val green" id="ov-y2-present">0</span><span class="ys-lbl">Present</span></div>
+            <div class="year-stat"><span class="ys-val red" id="ov-y2-absent">0</span><span class="ys-lbl">Absent</span></div>
+          </div>
+          <div class="year-progress">
+            <div class="year-progress-bar" id="ov-y2-bar"></div>
+          </div>
+        </div>
+        <div class="year-stat-card glass-card y3" data-animate="fadeInUp">
+          <div class="year-badge">3rd Year</div>
+          <div class="year-stats-row">
+            <div class="year-stat"><span class="ys-val" id="ov-y3-total">0</span><span class="ys-lbl">Total</span></div>
+            <div class="year-stat"><span class="ys-val green" id="ov-y3-present">0</span><span class="ys-lbl">Present</span></div>
+            <div class="year-stat"><span class="ys-val red" id="ov-y3-absent">0</span><span class="ys-lbl">Absent</span></div>
+          </div>
+          <div class="year-progress">
+            <div class="year-progress-bar" id="ov-y3-bar"></div>
+          </div>
+        </div>
+        <div class="year-stat-card glass-card y4" data-animate="fadeInUp">
+          <div class="year-badge">4th Year</div>
+          <div class="year-stats-row">
+            <div class="year-stat"><span class="ys-val" id="ov-y4-total">0</span><span class="ys-lbl">Total</span></div>
+            <div class="year-stat"><span class="ys-val green" id="ov-y4-present">0</span><span class="ys-lbl">Present</span></div>
+            <div class="year-stat"><span class="ys-val red" id="ov-y4-absent">0</span><span class="ys-lbl">Absent</span></div>
+          </div>
+          <div class="year-progress">
+            <div class="year-progress-bar" id="ov-y4-bar"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent Logs -->
+      <div class="section-title-row">
+        <h3>Recent Activity</h3>
+        <button class="btn btn-sm btn-ghost" onclick="showAdminSection('logs'); setActiveLink(document.getElementById('nav-logs'))">View All →</button>
+      </div>
+      <div class="glass-card table-card">
+        <div class="table-wrapper">
+          <table class="data-table" id="recent-activity-table">
+            <thead>
+              <tr>
+                <th>Time</th>
+                <th>Volunteer</th>
+                <th>Roll No.</th>
+                <th>Student</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="recent-activity-tbody">
+              <tr><td colspan="5" class="empty-row">No records today</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── VOLUNTEERS SECTION ── -->
+    <section id="admin-section-volunteers" class="content-section">
+      <div class="section-title-row">
+        <h2>Volunteer Management</h2>
+        <button class="btn btn-primary" onclick="openModal('add-volunteer-modal')">+ Add Volunteer</button>
+      </div>
+
+      <!-- Volunteer Table -->
+      <div class="glass-card table-card">
+        <div class="table-search-bar">
+          <div class="input-wrapper search-input">
+            <span class="input-icon">🔍</span>
+            <input type="text" id="vol-search" placeholder="Search volunteers..." oninput="filterVolunteers()" />
+          </div>
+        </div>
+        <div class="table-wrapper">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Name</th>
+                <th>Roll Number</th>
+                <th>Year Access</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="volunteers-tbody">
+              <tr><td colspan="6" class="empty-row">No volunteers added yet</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── STUDENTS SECTION ── -->
+    <section id="admin-section-students" class="content-section">
+      <div class="section-title-row">
+        <h2>Student Management</h2>
+        <div class="btn-group">
+          <button class="btn btn-primary" onclick="openModal('add-student-modal')">+ Add Student</button>
+          <button class="btn btn-outline" onclick="openModal('bulk-import-modal')">📤 Bulk Import</button>
+        </div>
+      </div>
+
+      <!-- Year Tabs -->
+      <div class="year-tabs" id="student-year-tabs">
+        <button class="year-tab active" onclick="filterStudentsByYear('All', this)">All</button>
+        <button class="year-tab" onclick="filterStudentsByYear('1', this)">1st Year</button>
+        <button class="year-tab" onclick="filterStudentsByYear('2', this)">2nd Year</button>
+        <button class="year-tab" onclick="filterStudentsByYear('3', this)">3rd Year</button>
+        <button class="year-tab" onclick="filterStudentsByYear('4', this)">4th Year</button>
+      </div>
+
+      <div class="glass-card table-card">
+        <div class="table-search-bar">
+          <div class="input-wrapper search-input">
+            <span class="input-icon">🔍</span>
+            <input type="text" id="student-search" placeholder="Search by name or roll number..." oninput="filterStudents()" />
+          </div>
+          <div class="table-count-badge" id="student-count-badge">-- students</div>
+        </div>
+        <div class="table-wrapper">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Roll No.</th>
+                <th>Name</th>
+                <th>Dept</th>
+                <th>Year</th>
+                <th>Section</th>
+                <th>Today Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="students-tbody">
+              <tr><td colspan="7" class="empty-row">No students added yet</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── ATTENDANCE SECTION ── -->
+    <section id="admin-section-attendance" class="content-section">
+      <div class="section-title-row">
+        <h2>Attendance Management</h2>
+        <button class="btn btn-outline" onclick="exportAttendanceCSV()">📤 Export CSV</button>
+      </div>
+
+      <!-- Attendance Filters -->
+      <div class="filter-bar glass-card">
+        <div class="filter-group">
+          <label>Date</label>
+          <input type="date" id="att-filter-date" onchange="filterAttendance()" />
+        </div>
+        <div class="filter-group">
+          <label>Year</label>
+          <select id="att-filter-year" onchange="filterAttendance()">
+            <option value="">All Years</option>
+            <option value="1">1st Year</option>
+            <option value="2">2nd Year</option>
+            <option value="3">3rd Year</option>
+            <option value="4">4th Year</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label>Status</label>
+          <select id="att-filter-status" onchange="filterAttendance()">
+            <option value="">All</option>
+            <option value="Present">Present</option>
+            <option value="Absent">Absent</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label>Roll Number</label>
+          <input type="text" id="att-filter-roll" placeholder="Enter roll no." oninput="filterAttendance()" />
+        </div>
+        <button class="btn btn-ghost btn-sm" onclick="clearAttFilters()">Clear</button>
+      </div>
+
+      <div class="glass-card table-card">
+        <div class="table-count-badge" id="att-count-badge" style="padding:1rem 1.5rem;">-- records</div>
+        <div class="table-wrapper">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Time</th>
+                <th>Volunteer</th>
+                <th>Roll No.</th>
+                <th>Student</th>
+                <th>Year</th>
+                <th>Dept</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="attendance-tbody">
+              <tr><td colspan="8" class="empty-row">No attendance records yet</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── REPORTS SECTION ── -->
+    <section id="admin-section-reports" class="content-section">
+      <div class="section-title-row">
+        <h2>Reports & Analytics</h2>
+        <button class="btn btn-outline" onclick="exportAttendanceCSV()">📤 Export All</button>
+      </div>
+
+      <!-- Report Charts -->
+      <div class="charts-row">
+        <div class="chart-card glass-card">
+          <div class="chart-card-header">
+            <h3>Weekly Attendance Trend</h3>
+          </div>
+          <canvas id="weeklyTrendChart" height="160"></canvas>
+        </div>
+        <div class="chart-card glass-card">
+          <div class="chart-card-header">
+            <h3>Department-wise Students</h3>
+          </div>
+          <canvas id="deptChart" height="160"></canvas>
+        </div>
+      </div>
+
+      <!-- Top Absent Students -->
+      <div class="section-title-row"><h3>Frequently Absent Students</h3></div>
+      <div class="glass-card table-card">
+        <div class="table-wrapper">
+          <table class="data-table">
+            <thead>
+              <tr><th>Roll No.</th><th>Name</th><th>Year</th><th>Dept</th><th>Absent Days</th></tr>
+            </thead>
+            <tbody id="absent-report-tbody">
+              <tr><td colspan="5" class="empty-row">No data available</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── ACTIVITY LOGS SECTION ── -->
+    <section id="admin-section-logs" class="content-section">
+      <div class="section-title-row">
+        <h2>Volunteer Activity Logs</h2>
+        <button class="btn btn-outline" onclick="exportLogsCSV()">📤 Export Logs</button>
+      </div>
+      <div class="filter-bar glass-card">
+        <div class="filter-group">
+          <label>Date</label>
+          <input type="date" id="log-filter-date" onchange="filterLogs()" />
+        </div>
+        <div class="filter-group">
+          <label>Volunteer</label>
+          <input type="text" id="log-filter-vol" placeholder="Volunteer name..." oninput="filterLogs()" />
+        </div>
+        <button class="btn btn-ghost btn-sm" onclick="clearLogFilters()">Clear</button>
+      </div>
+      <div class="glass-card table-card">
+        <div class="table-wrapper">
+          <table class="data-table">
+            <thead>
+              <tr><th>Date</th><th>Time</th><th>Volunteer</th><th>Action</th><th>Roll No.</th><th>Student</th><th>Status</th></tr>
+            </thead>
+            <tbody id="logs-tbody">
+              <tr><td colspan="7" class="empty-row">No activity logs yet</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- ===== VOLUNTEER DASHBOARD ===== -->
+<div id="page-volunteer-dashboard" class="page dashboard-page">
+  <!-- Sidebar -->
+  <aside class="sidebar" id="vol-sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-logo">
+        <span>🎓</span>
+        <span class="sidebar-logo-text">RollLogger</span>
+      </div>
+      <button class="sidebar-toggle" onclick="toggleVolSidebar()">✕</button>
+    </div>
+    <div class="sidebar-user">
+      <div class="sidebar-avatar volunteer-avatar-sm">🙋</div>
+      <div class="sidebar-user-info">
+        <span class="sidebar-username" id="vol-sidebar-name">Volunteer</span>
+        <span class="sidebar-role" id="vol-sidebar-year">Year --</span>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <a href="#" class="sidebar-link active" onclick="showVolSection('mark'); setActiveVolLink(this)">
+        <span class="link-icon">✏️</span> Mark Attendance
+      </a>
+      <a href="#" class="sidebar-link" onclick="showVolSection('students'); setActiveVolLink(this)">
+        <span class="link-icon">🎓</span> My Students
+      </a>
+      <a href="#" class="sidebar-link" onclick="showVolSection('history'); setActiveVolLink(this)">
+        <span class="link-icon">📋</span> My History
+      </a>
+    </nav>
+    <div class="sidebar-footer">
+      <button class="theme-toggle sidebar-theme" onclick="toggleTheme()">🌙 Dark Mode</button>
+      <button class="btn btn-logout" onclick="logout()">🚪 Logout</button>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="main-content" id="vol-main">
+    <header class="topbar">
+      <button class="topbar-menu-btn" onclick="toggleVolSidebar()">☰</button>
+      <div class="topbar-title" id="vol-page-title">Mark Attendance</div>
+      <div class="topbar-right">
+        <span class="topbar-time" id="vol-topbar-time"></span>
+        <button class="theme-toggle" onclick="toggleTheme()">🌙</button>
+      </div>
+    </header>
+
+    <!-- ── MARK ATTENDANCE SECTION ── -->
+    <section id="vol-section-mark" class="content-section active">
+      <!-- Header Row -->
+      <div class="vol-section-header">
+        <div>
+          <h2>Mark Attendance</h2>
+          <p class="vol-year-label" id="vol-year-label">Assigned: -- Year Access</p>
+        </div>
+        <span class="date-badge" id="vol-date"></span>
+      </div>
+
+      <!-- Stats Row -->
+      <div class="vol-stats-row">
+        <div class="vol-stat-card glass-card vol-stat-purple">
+          <div class="vol-stat-icon">👥</div>
+          <div class="vol-stat-info">
+            <div class="vol-stat-value" id="vol-kpi-total">0</div>
+            <div class="vol-stat-label">My Students</div>
+          </div>
+        </div>
+        <div class="vol-stat-card glass-card vol-stat-green">
+          <div class="vol-stat-icon">✅</div>
+          <div class="vol-stat-info">
+            <div class="vol-stat-value" id="vol-kpi-present">0</div>
+            <div class="vol-stat-label">Present Today</div>
+          </div>
+        </div>
+        <div class="vol-stat-card glass-card vol-stat-red">
+          <div class="vol-stat-icon">❌</div>
+          <div class="vol-stat-info">
+            <div class="vol-stat-value" id="vol-kpi-absent">0</div>
+            <div class="vol-stat-label">Absent Today</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Body: Roll Lookup + Recent Marks -->
+      <div class="vol-main-body">
+
+        <!-- Left: Roll Entry -->
+        <div class="vol-left-panel">
+          <div class="glass-card vol-lookup-card">
+            <h3 class="vol-card-title">🔍 Roll Number Lookup</h3>
+            <div class="vol-roll-form">
+              <div class="vol-roll-input-row">
+                <input
+                  type="text"
+                  id="roll-input"
+                  placeholder="Enter Roll Number (e.g. CS2401)"
+                  class="roll-input"
+                  oninput="liveRollSearch()"
+                  onkeydown="if(event.key==='Enter') searchRoll()"
+                  autocomplete="off"
+                />
+                <button class="btn btn-primary vol-search-btn" onclick="searchRoll()">🔎 Search</button>
+              </div>
+              <!-- Autocomplete -->
+              <div class="roll-autocomplete" id="roll-autocomplete"></div>
+            </div>
+
+            <!-- Student Info (shown after lookup) -->
+            <div class="vol-student-result" id="student-info-card" style="display:none">
+              <div class="vol-student-header">
+                <div class="vol-student-avatar">🎓</div>
+                <div class="vol-student-details">
+                  <h4 id="s-name">--</h4>
+                  <p id="s-roll">--</p>
+                </div>
+                <div class="vol-status-pill" id="s-status-badge">--</div>
+              </div>
+              <div class="vol-student-meta">
+                <div class="vol-meta-item"><span>Department</span><strong id="s-dept">--</strong></div>
+                <div class="vol-meta-item"><span>Year</span><strong id="s-year">--</strong></div>
+                <div class="vol-meta-item"><span>Section</span><strong id="s-section">--</strong></div>
+                <div class="vol-meta-item"><span>Roll No.</span><strong id="s-roll-disp">--</strong></div>
+              </div>
+              <div class="vol-mark-actions" id="attendance-actions">
+                <button class="btn btn-present vol-mark-btn" id="btn-mark-present" onclick="markAttendance('Present')">
+                  ✅ Mark Present
+                </button>
+                <button class="btn btn-absent vol-mark-btn" id="btn-mark-absent" onclick="markAttendance('Absent')">
+                  ❌ Mark Absent
+                </button>
+              </div>
+              <div class="already-marked-msg" id="already-marked-msg" style="display:none">
+                <span>⚠️</span> Attendance already marked for today!
+                <div class="marked-status" id="marked-status-disp"></div>
+              </div>
+            </div>
+
+            <div class="student-not-found" id="student-not-found" style="display:none">
+              ❌ No student found with this roll number in your assigned year.
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Recently Marked -->
+        <div class="vol-right-panel">
+          <div class="glass-card vol-recent-card">
+            <h3 class="vol-card-title">📋 Recently Marked</h3>
+            <div class="table-wrapper">
+              <table class="data-table">
+                <thead>
+                  <tr><th>Time</th><th>Roll No.</th><th>Name</th><th>Status</th></tr>
+                </thead>
+                <tbody id="vol-recent-tbody">
+                  <tr><td colspan="4" class="empty-row">No attendance marked yet today</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ── MY STUDENTS SECTION ── -->
+    <section id="vol-section-students" class="content-section">
+      <div class="section-title-row">
+        <h2>My Students</h2>
+        <div class="table-count-badge" id="vol-student-count">-- students</div>
+      </div>
+      <div class="glass-card table-card">
+        <div class="table-search-bar">
+          <div class="input-wrapper search-input">
+            <span class="input-icon">🔍</span>
+            <input type="text" id="vol-student-search" placeholder="Search by name or roll number..." oninput="filterVolStudents()" />
+          </div>
+        </div>
+        <div class="table-wrapper">
+          <table class="data-table">
+            <thead>
+              <tr><th>Roll No.</th><th>Name</th><th>Dept</th><th>Section</th><th>Today Status</th><th>Action</th></tr>
+            </thead>
+            <tbody id="vol-students-tbody">
+              <tr><td colspan="6" class="empty-row">No students found</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── MY HISTORY SECTION ── -->
+    <section id="vol-section-history" class="content-section">
+      <div class="section-title-row">
+        <h2>My Attendance History</h2>
+        <button class="btn btn-outline btn-sm" onclick="exportVolHistory()">📤 Export</button>
+      </div>
+      <div class="filter-bar glass-card">
+        <div class="filter-group">
+          <label>Date</label>
+          <input type="date" id="vol-hist-date" onchange="filterVolHistory()" />
+        </div>
+        <button class="btn btn-ghost btn-sm" onclick="clearVolHistFilters()">Clear</button>
+      </div>
+      <div class="glass-card table-card">
+        <div class="table-wrapper">
+          <table class="data-table">
+            <thead>
+              <tr><th>Date</th><th>Time</th><th>Roll No.</th><th>Student</th><th>Status</th></tr>
+            </thead>
+            <tbody id="vol-history-tbody">
+              <tr><td colspan="5" class="empty-row">No history yet</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- ===== MODALS ===== -->
+
+<!-- Add Volunteer Modal -->
+<div id="add-volunteer-modal" class="modal-overlay" onclick="closeModalOutside(event, 'add-volunteer-modal')">
+  <div class="modal glass-card">
+    <div class="modal-header">
+      <h3>Add New Volunteer</h3>
+      <button class="modal-close" onclick="closeModal('add-volunteer-modal')">✕</button>
+    </div>
+    <form id="add-volunteer-form" class="modal-form" onsubmit="addVolunteer(event)">
+      <div class="form-group">
+        <label>Full Name</label>
+        <div class="input-wrapper">
+          <span class="input-icon">👤</span>
+          <input type="text" id="vol-name" placeholder="Volunteer full name" required />
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Roll Number</label>
+        <div class="input-wrapper">
+          <span class="input-icon">🎫</span>
+          <input type="text" id="vol-roll-add" placeholder="e.g. V05" required style="text-transform:uppercase" />
+        </div>
+        <small style="color:var(--text-muted);margin-top:4px;display:block">🔒 Roll number will be used as both Username &amp; Password</small>
+      </div>
+      <div class="form-group">
+        <label>Assigned Year Access</label>
+        <div class="year-checkboxes">
+          <label class="checkbox-label"><input type="radio" name="vol-year-radio" value="1" required /> 1st Year</label>
+          <label class="checkbox-label"><input type="radio" name="vol-year-radio" value="2" /> 2nd Year</label>
+          <label class="checkbox-label"><input type="radio" name="vol-year-radio" value="3" /> 3rd Year</label>
+          <label class="checkbox-label"><input type="radio" name="vol-year-radio" value="4" /> 4th Year</label>
+        </div>
+      </div>
+      <div id="vol-add-error" class="form-error hidden"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" onclick="closeModal('add-volunteer-modal')">Cancel</button>
+        <button type="submit" class="btn btn-primary">Add Volunteer</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Edit Volunteer Modal -->
+<div id="edit-volunteer-modal" class="modal-overlay" onclick="closeModalOutside(event, 'edit-volunteer-modal')">
+  <div class="modal glass-card">
+    <div class="modal-header">
+      <h3>Edit Volunteer</h3>
+      <button class="modal-close" onclick="closeModal('edit-volunteer-modal')">✕</button>
+    </div>
+    <form id="edit-volunteer-form" class="modal-form" onsubmit="saveEditVolunteer(event)">
+      <input type="hidden" id="edit-vol-id" />
+      <div class="form-group">
+        <label>Full Name</label>
+        <div class="input-wrapper">
+          <span class="input-icon">👤</span>
+          <input type="text" id="edit-vol-name" placeholder="Volunteer full name" required />
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Roll Number (Login ID &amp; Password)</label>
+        <div class="input-wrapper">
+          <span class="input-icon">🎫</span>
+          <input type="text" id="edit-vol-roll" placeholder="e.g. V05" required style="text-transform:uppercase" />
+        </div>
+        <small style="color:var(--text-muted);margin-top:4px;display:block">🔒 Changing roll number will update login credentials</small>
+      </div>
+      <div class="form-group">
+        <label>Assigned Year Access</label>
+        <div class="year-checkboxes">
+          <label class="checkbox-label"><input type="radio" name="edit-vol-year-radio" value="1" /> 1st Year</label>
+          <label class="checkbox-label"><input type="radio" name="edit-vol-year-radio" value="2" /> 2nd Year</label>
+          <label class="checkbox-label"><input type="radio" name="edit-vol-year-radio" value="3" /> 3rd Year</label>
+          <label class="checkbox-label"><input type="radio" name="edit-vol-year-radio" value="4" /> 4th Year</label>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" onclick="closeModal('edit-volunteer-modal')">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save Changes</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Add Student Modal -->
+<div id="add-student-modal" class="modal-overlay" onclick="closeModalOutside(event, 'add-student-modal')">
+  <div class="modal glass-card">
+    <div class="modal-header">
+      <h3>Add New Student</h3>
+      <button class="modal-close" onclick="closeModal('add-student-modal')">✕</button>
+    </div>
+    <form id="add-student-form" class="modal-form" onsubmit="addStudent(event)">
+      <div class="form-row">
+        <div class="form-group">
+          <label>Roll Number</label>
+          <div class="input-wrapper">
+            <span class="input-icon">🔢</span>
+            <input type="text" id="stu-roll" placeholder="e.g. CS2401" required />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Student Name</label>
+          <div class="input-wrapper">
+            <span class="input-icon">👤</span>
+            <input type="text" id="stu-name" placeholder="Full name" required />
+          </div>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Department</label>
+          <div class="input-wrapper">
+            <span class="input-icon">🏫</span>
+            <input type="text" id="stu-dept" placeholder="e.g. CSE, ECE, ME" required />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Section</label>
+          <div class="input-wrapper">
+            <span class="input-icon">📚</span>
+            <input type="text" id="stu-section" placeholder="e.g. A, B, C" required />
+          </div>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Year</label>
+        <select id="stu-year" required>
+          <option value="">Select Year</option>
+          <option value="1">1st Year</option>
+          <option value="2">2nd Year</option>
+          <option value="3">3rd Year</option>
+          <option value="4">4th Year</option>
+        </select>
+      </div>
+      <div id="stu-add-error" class="form-error hidden"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" onclick="closeModal('add-student-modal')">Cancel</button>
+        <button type="submit" class="btn btn-primary">Add Student</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Bulk Import Modal -->
+<div id="bulk-import-modal" class="modal-overlay" onclick="closeModalOutside(event, 'bulk-import-modal')">
+  <div class="modal glass-card">
+    <div class="modal-header">
+      <h3>Bulk Import Students</h3>
+      <button class="modal-close" onclick="closeModal('bulk-import-modal')">✕</button>
+    </div>
+    <div class="modal-form">
+      <p class="hint-text">Paste CSV data below. Format: <code>RollNo, Name, Department, Year, Section</code></p>
+      <p class="hint-text">Example: <code>CS2401, John Doe, CSE, 1, A</code></p>
+      <textarea id="bulk-csv-input" class="bulk-textarea" placeholder="CS2401, John Doe, CSE, 1, A&#10;CS2402, Jane Smith, ECE, 2, B&#10;..." rows="10"></textarea>
+      <div id="bulk-import-msg" class="form-error hidden"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" onclick="closeModal('bulk-import-modal')">Cancel</button>
+        <button type="button" class="btn btn-primary" onclick="bulkImportStudents()">Import Students</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Confirm Delete Modal -->
+<div id="confirm-modal" class="modal-overlay" onclick="closeModalOutside(event, 'confirm-modal')">
+  <div class="modal glass-card modal-sm">
+    <div class="modal-header">
+      <h3 id="confirm-title">Confirm Action</h3>
+      <button class="modal-close" onclick="closeModal('confirm-modal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <p id="confirm-message">Are you sure?</p>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal('confirm-modal')">Cancel</button>
+      <button class="btn btn-danger" id="confirm-action-btn" onclick="executeConfirmAction()">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast Notification -->
+<div id="toast-container" class="toast-container"></div>
+
+<script src="script.js"></script>
+</body>
+</html>
